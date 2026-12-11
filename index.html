@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>body{margin:0}[hidden]{display:none!important}</style>
+</head>
+<body>
+<title>KsTU card lost and found</title>
+<meta name="claude:search" content="A lost and found form for KsTU student ID cards. Students report a lost or found card and send the details by WhatsApp or email. Navy and gold mobile-friendly page.">
+<meta name="claude:viewport-fit-sides" content="cover">
+<style>
+/* single narrow column: heading, two-way choice, form, ready-to-send message */
+:root{--bg:#f3f5fa;--card:#fff;--fg:#14213d;--mute:#55607a;--line:#c9cfdd;--accent:#14213d;--on:#fff;--gold:#f2b705;--err:#b3261e}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1220;--card:#161d30;--fg:#eef1f8;--mute:#a9b2c9;--line:#354060;--accent:#f2b705;--on:#14213d;--err:#ff9a92;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1220;--card:#161d30;--fg:#eef1f8;--mute:#a9b2c9;--line:#354060;--accent:#f2b705;--on:#14213d;--err:#ff9a92;color-scheme:dark}
+body{background:var(--bg);color:var(--fg);font:16px/1.5 system-ui,sans-serif;padding-block:24px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+main{max-width:520px;margin:0 auto;display:grid;gap:16px}
+h1{font-size:1.7rem;line-height:1.2;margin:0;border-bottom:5px solid var(--gold);padding-bottom:12px;text-wrap:balance}
+p{margin:0}.mute{color:var(--mute);font-size:.9rem}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+button,.btn{font:inherit;font-weight:600;padding:12px;border-radius:8px;border:2px solid var(--accent);background:transparent;color:var(--fg);cursor:pointer;text-align:center;text-decoration:none}
+button[aria-pressed="true"],.primary{background:var(--accent);color:var(--on)}
+form,#out{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600;min-width:0}
+input,select,textarea{font:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--fg);width:100%;box-sizing:border-box;min-width:0}
+:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+pre{white-space:pre-wrap;overflow-wrap:anywhere;margin:0;font:inherit;background:var(--bg);padding:12px;border-radius:8px}
+#err{color:var(--err)}
+</style>
+<main>
+<h1>KsTU Student Card Lost &amp; Found</h1>
+<p>Lost your student card, or found someone else's? Fill in the form and send it to us so the card can get back to its owner.</p>
+<div class="tabs"><button type="button" id="tLost" aria-pressed="true">I lost my card</button><button type="button" id="tFound" aria-pressed="false">I found a card</button></div>
+<form id="f" novalidate></form>
+<section id="out" hidden>
+<p><strong>One more step:</strong> your report is not sent yet. Send it on WhatsApp, then press send in the chat.</p>
+<pre id="msg"></pre>
+<a class="btn primary" id="wa" target="_blank" rel="noopener">Send on WhatsApp</a>
+<button type="button" data-copy="msg">Copy message</button>
+</section>
+<p>WhatsApp or call: <strong id="ph">0551611670</strong><br>Email: <strong id="em">ntiwiafe14@gmail.com</strong></p>
+<div class="tabs"><button type="button" data-copy="ph">Copy number</button><button type="button" data-copy="em">Copy email</button></div>
+<p class="mute">Your details are only for returning the card.</p>
+</main>
+<script>
+const F={
+lost:[["Full name"],["Index number"],["Class (for example Com Tech 2B)"],["Where you think you lost it"],["When you lost it","date"],["Your phone or WhatsApp number","tel"],["Voluntary thank-you reward for the finder?",["No","Yes"]],["Anything else (optional)","area",1]],
+found:[["Name shown on the card"],["Index number on the card (optional)","text",1],["Where you found it"],["When you found it","date"],["Your name"],["Your phone or WhatsApp number","tel"],["How should the card be returned?",["Contact me to arrange the return","I'll hand it to the owner","I'll drop it at the school office or security"]],["Anything else (optional)","area",1]]};
+const $=id=>document.getElementById(id);let mode="lost";const f=$("f");
+function draw(){
+f.innerHTML=F[mode].map(([l,t="text"],i)=>{const id=mode+i;return `<label for="${id}">${l}${Array.isArray(t)?`<select id="${id}">${t.map(o=>`<option>${o}</option>`).join("")}</select>`:t==="area"?`<textarea id="${id}" rows="3"></textarea>`:`<input id="${id}" type="${t}">`}</label>`}).join("")+`<p id="err" role="alert"></p><button class="primary">Prepare my report</button>`;
+$("out").hidden=true;$("tLost").setAttribute("aria-pressed",mode==="lost");$("tFound").setAttribute("aria-pressed",mode==="found");}
+$("tLost").onclick=()=>{mode="lost";draw()};$("tFound").onclick=()=>{mode="found";draw()};
+f.oninput=()=>{$("out").hidden=true};
+f.onsubmit=e=>{e.preventDefault();const lines=[mode==="lost"?"LOST student card":"FOUND student card"];
+for(let i=0;i<F[mode].length;i++){const [l,,opt]=F[mode][i],el=$(mode+i),v=el.value.trim();
+if(!v&&!opt){$("err").textContent="Please fill in: "+l;el.focus();return}
+if(v)lines.push(l.replace(/ \(.*\)|\?$/g,"")+": "+v)}
+$("err").textContent="";const m=lines.join("\n");$("msg").textContent=m;$("wa").href="https://wa.me/233551611670?text="+encodeURIComponent(m);$("out").hidden=false;$("out").scrollIntoView({behavior:"smooth"})};
+document.querySelectorAll("[data-copy]").forEach(b=>b.onclick=()=>{const el=$(b.dataset.copy),t=b.textContent;
+const sel=()=>{const r=document.createRange();r.selectNodeContents(el);getSelection().removeAllRanges();getSelection().addRange(r)};
+navigator.clipboard?navigator.clipboard.writeText(el.textContent).then(()=>{b.textContent="Copied";setTimeout(()=>b.textContent=t,1500)},sel):sel()});
+draw();
+</script>
+</body>
+</html>
